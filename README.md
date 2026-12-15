@@ -37,7 +37,32 @@ The learning skills follow four rules:
 
 ## Install
 
-Coming soon: an `install.sh` script that links the skills into Claude Code and GitHub Copilot CLI.
+Requires [Bun](https://bun.sh) and Git.
+
+**To use Peaches on a laptop:**
+
+```sh
+bun add --global git+https://github.com/AugustinaCodes/peaches.git
+peaches install
+```
+
+**To work on Peaches itself**, clone the repo and link it, so that edits to a skill apply straight away:
+
+```sh
+cd peaches
+bun link
+peaches install
+```
+
+`peaches install` links every finished skill into `~/.claude/skills/` (Claude Code) and `~/.agents/skills/` (GitHub Copilot CLI). It skips any skill that is already there and did not come from Peaches.
+
+## Update
+
+```sh
+peaches update
+```
+
+This gets the latest version from GitHub and links any new skills. Start a new agent session afterwards.
 
 ## Notes and privacy
 

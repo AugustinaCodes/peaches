@@ -1,0 +1,18 @@
+{
+  "name": "@augustinacodes/peaches",
+  "version": "0.1.0",
+  "description": "A personal framework for agentic work",
+  "private": true,
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AugustinaCodes/peaches.git"
+  },
+  "bin": {
+    "peaches": "bin/peaches.js"
+  },
+  "files": [
+    "bin",
+    "skills"
+  ]
+}
