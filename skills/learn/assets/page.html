@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>/*TITLE*/</title>
+<meta name="claude:search" content="Learning notes from one ticket or study session. Each topic has a short summary, an explanation, a code example, what was hard and a review date, followed by questions with hints. A contents list sits beside a single reading column. Also: study notes, revision notes, learning journal.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: contents on the left, one reading column on the right. They stack on small screens. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#f6f7f9, #12151c);
+  --surface: light-dark(#ffffff, #1a1f29);
+  --sunk: light-dark(#eef0f4, #222836);
+  --text: light-dark(#1b2230, #e4e8f0);
+  --muted: light-dark(#5a6475, #9aa3b5);
+  --line: light-dark(#d9dde5, #2e3545);
+  --accent: light-dark(#2f5bd3, #7d9cf0);
+  --good: light-dark(#1f7a4d, #5cc78f);
+  --good-soft: light-dark(#e1f3e9, #17302a);
+  --warn: light-dark(#8a5200, #e6a94a);
+  --warn-soft: light-dark(#fbefd9, #33281a);
+  --bad: light-dark(#b3261e, #f08a80);
+  --bad-soft: light-dark(#fbe3e1, #3a1f20);
+  --keyword: light-dark(#7a3fc2, #c49bf5);
+  --number: light-dark(#a35200, #f0b06a);
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
+:root[data-theme="light"] { color-scheme: light; }
+:root[data-theme="dark"] { color-scheme: dark; }
+
+* { box-sizing: border-box; min-width: 0; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--body); overflow-wrap: anywhere; }
+.shell { max-width: 1180px; margin: 0 auto; padding: 40px max(16px, 3vw) 80px; display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 48px; }
+
+nav { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+nav ol { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 2px; }
+nav a { display: flex; gap: 10px; padding: 6px 8px; border-radius: 6px; color: var(--muted); text-decoration: none; }
+nav a:hover, nav a:focus-visible { background: var(--sunk); color: var(--text); }
+nav span { font-family: var(--mono); font-size: 13px; color: var(--accent); }
+
+h1, h2 { font-family: var(--display); text-wrap: balance; }
+h1 { font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 8px 0 14px; }
+h2 { font-size: 26px; line-height: 1.2; margin: 0 0 12px; }
+p { margin: 0 0 14px; max-width: 68ch; }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.label { font-family: var(--mono); font-size: 13px; color: var(--muted); }
+header .label { color: var(--accent); }
+.lede { font-size: 18px; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.chip { font-family: var(--mono); font-size: 13px; padding: 3px 10px; border-radius: 99px; background: var(--sunk); color: var(--muted); }
+.good { background: var(--good-soft); color: var(--good); }
+.warn { background: var(--warn-soft); color: var(--warn); }
+.bad { background: var(--bad-soft); color: var(--bad); }
+section { padding-block: 36px; border-top: 1px solid var(--line); margin-top: 26px; scroll-margin-top: 16px; }
+section + section { margin-top: 0; }
+
+.code { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; margin: 10px 0 18px; }
+.code .label { padding: 7px 14px; border-bottom: 1px solid var(--line); }
+pre { margin: 0; padding: 14px; overflow-x: auto; overflow-wrap: normal; font: 14px/1.6 var(--mono); }
+.comment { color: var(--muted); font-style: italic; }
+.string { color: var(--good); }
+.keyword { color: var(--keyword); }
+.number { color: var(--number); }
+
+.note { border-radius: 10px; padding: 12px 16px; margin: 14px 0; max-width: 72ch; background: var(--warn-soft); }
+.note strong { display: block; font-family: var(--display); margin-bottom: 4px; }
+
+.quiz { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.quiz li { display: flex; gap: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; max-width: 76ch; }
+.quiz li > span { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--accent); color: var(--surface); display: grid; place-items: center; font: 14px var(--mono); }
+summary { cursor: pointer; color: var(--accent); padding-block: 8px; }
+
+@media (max-width: 800px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 24px; padding-top: 24px; }
+  nav { position: static; order: 1; }
+  main { order: 2; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+  <nav aria-label="Contents">
+    <div class="label">Contents</div>
+    <ol id="contents"></ol>
+  </nav>
+  <main>
+    <header>
+      <div class="label">Learning notes</div>
+      <h1>/*TITLE*/</h1>
+      <p class="lede" id="summary"></p>
+      <div class="chips" id="chips"></div>
+    </header>
+    <div id="topics"></div>
+  </main>
+</div>
+<script type="application/json" id="data">/*TOPICS*/</script>
+<script>
+{
+const topics = JSON.parse(document.getElementById('data').textContent);
+const show = (id, html) => { document.getElementById(id).innerHTML = html; };
+const esc = (text) => String(text).replace(/[&<>"']/g, (char) => `&#${char.charCodeAt(0)};`);
+
+// Today in the viewer's own time zone, as YYYY-MM-DD.
+const now = new Date();
+const today = [now.getFullYear(), now.getMonth() + 1, now.getDate()].map((part) => String(part).padStart(2, '0')).join('-');
+const isDue = (topic) => Boolean(topic.review) && topic.review <= today;
+const formatDate = (date) => {
+    const parsed = new Date(`${date}T12:00`);
+    return isNaN(parsed) ? date : parsed.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+};
+
+// Colours comments, strings, keywords and numbers in the code examples.
+const TOKENS = /(\/\/.*|\/\*[\s\S]*?\*\/)|('(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`)|\b(const|let|var|async|await|return|if|else|for|while|import|from|export|default|new|try|catch|throw|function|class|true|false|null|undefined|typeof|query|mutation)\b|\b(\d+(?:\.\d+)?)\b/g;
+const TOKEN_NAMES = ['comment', 'string', 'keyword', 'number'];
+const highlight = (code) => {
+    let html = '';
+    let position = 0;
+    for (const match of code.matchAll(TOKENS)) {
+        const name = TOKEN_NAMES[match.slice(1).findIndex(Boolean)];
+        html += `${esc(code.slice(position, match.index))}<span class="${name}">${esc(match[0])}</span>`;
+        position = match.index + match[0].length;
+    }
+    return html + esc(code.slice(position));
+};
+
+const RESULT_COLORS = { 'got it': 'good', 'needed hints': 'warn', 'still unsure': 'bad' };
+const chip = (text, color = '') => `<span class="chip ${color}">${esc(text)}</span>`;
+
+const renderTopic = (topic, index) => `
+<section id="topic-${index + 1}">
+  <h2>${esc(topic.title)}</h2>
+  <div class="chips">${chip(topic.result, RESULT_COLORS[topic.result])}${isDue(topic) ? chip('review now', 'bad') : chip(`review ${formatDate(topic.review)}`)}</div>
+  <p class="lede">${esc(topic.short)}</p>
+  <p>${esc(topic.explained)}</p>
+  ${topic.example ? `<div class="code"><div class="label">Example</div><pre><code>${highlight(topic.example)}</code></pre></div>` : ''}
+  ${topic.hard && topic.hard !== 'nothing' ? `<div class="note"><strong>What I found hard</strong>${esc(topic.hard)}</div>` : ''}
+  ${/^https:\/\//.test(topic.docs) ? `<p><a href="${esc(topic.docs)}" target="_blank" rel="noopener">Read the documentation</a></p>` : ''}
+</section>`;
+
+const renderQuestion = (topic, index) => `
+<li><span>${index + 1}</span><div>${esc(topic.question)}${topic.hint ? `<details><summary>Hint</summary>${esc(topic.hint)}</details>` : ''}</div></li>`;
+
+const questions = topics.filter((topic) => topic.question);
+const links = topics.map((topic, index) => [`topic-${index + 1}`, topic.title]);
+if (questions.length) links.push(['check', 'Check yourself']);
+
+const dueCount = topics.filter(isDue).length;
+const lastSeen = topics.map((topic) => topic.seen).sort().at(-1);
+
+show('contents', links.map(([id, text], index) => `<li><a href="#${id}"><span>${index + 1}</span>${esc(text)}</a></li>`).join(''));
+show('summary', dueCount ? `${dueCount} of ${topics.length} ready to review today.` : 'Nothing to review today.');
+show('chips', chip(`${topics.length} ${topics.length === 1 ? 'topic' : 'topics'}`) + chip(`updated ${formatDate(lastSeen)}`));
+show('topics', topics.map(renderTopic).join('') + (questions.length ? `
+<section id="check">
+  <h2>Check yourself</h2>
+  <p>Answer in your own words before you open a hint.</p>
+  <ol class="quiz">${questions.map(renderQuestion).join('')}</ol>
+</section>` : ''));
+}
+</script>
+</body>
+</html>
