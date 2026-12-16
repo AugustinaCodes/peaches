@@ -2,7 +2,7 @@
 
 A personal framework for agentic work: a set of skills that shape how AI coding agents help me learn, build and review code.
 
-> **Work in progress.** I am building this step by step. The skills below are planned and not ready to use yet.
+> **Work in progress.** I am building this step by step. The table below shows which skills are ready to try.
 
 ## What it does
 
@@ -10,7 +10,7 @@ Peaches starts with learning. These are the first three skills:
 
 | Skill | What it does | Status |
 |---|---|---|
-| `learn` | Teaches me a concept or a piece of code, then saves a short note | Planned |
+| `learn` | Helps me when I am stuck on some code or a concept, then saves notes and a private page | Testing |
 | `practice` | Quizzes me on old topics and gives me small coding exercises | Planned |
 | `pr-practice` | Lets me review a PR first, then shows me what I missed | Planned |
 
@@ -66,4 +66,4 @@ This gets the latest version from GitHub and links any new skills. Start a new a
 
 ## Notes and privacy
 
-My notes and progress will be saved in `~/learning/` on each laptop, not in this repo. This repo is public, so it must never contain work code, work notes or internal links.
+My notes are saved in `~/learning/` on each laptop, with one folder for each ticket or session. Each folder also gets a private page (an artifact) in the Claude account I use on that laptop. None of it is saved in this repo. This repo is public, so it must never contain work code, work notes or internal links.
