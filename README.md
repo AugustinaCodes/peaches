@@ -6,19 +6,21 @@ A personal framework for agentic work: a set of skills that shape how AI coding 
 
 ## What it does
 
-Peaches starts with learning. These are the first three skills:
+Peaches starts with learning. These are the first skills:
 
 | Skill | What it does | Status |
 |---|---|---|
 | `learn` | Helps me when I am stuck on some code or a concept, then saves notes and a private page | Testing |
+| `explain` | Gives me a quick, simple explanation, then the technical version | Testing |
 | `practice` | Quizzes me on old topics and gives me small coding exercises | Planned |
 | `pr-practice` | Lets me review a PR first, then shows me what I missed | Planned |
 
 ## How it works
 
-Peaches has two kinds of skills:
+Peaches has three kinds of skills:
 
 - **Learning skills:** I do the work, and the agent coaches me.
+- **Quick help:** `explain` gives me a short answer when I only need to understand something and carry on.
 - **Work skills:** the agent does the work, then explains it and shows evidence that it works. These come later.
 
 The learning skills follow four rules:
@@ -30,7 +32,7 @@ The learning skills follow four rules:
 
 ## Roadmap
 
-1. **Learn:** `learn`, `practice` and `pr-practice`
+1. **Learn:** `explain`, `learn`, `practice` and `pr-practice`
 2. **Work:** explore a codebase, implement a change and verify that it works
 3. **Deliver:** create PRs and review them
 4. **CLI:** run checks and save the results, if I need it
