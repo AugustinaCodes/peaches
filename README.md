@@ -12,7 +12,7 @@ Peaches starts with learning. These are the first skills:
 |---|---|---|
 | `learn` | Helps me when I am stuck on some code or a concept, then saves notes and a private page | Testing |
 | `explain` | Gives me a quick, simple explanation, then the technical version | Testing |
-| `practice` | Quizzes me on old topics and gives me small coding exercises | Planned |
+| `practice` | Turns what I learned into small coding exercises with checks and hints, then saves them and a private page | Testing |
 | `pr-practice` | Lets me review a PR first, then shows me what I missed | Planned |
 
 ## How it works
@@ -68,4 +68,4 @@ This gets the latest version from GitHub and links any new skills. Start a new a
 
 ## Notes and privacy
 
-My notes are saved in `~/learning/` on each laptop, with one folder for each ticket or session. Each folder also gets a private page (an artifact) in the Claude account I use on that laptop. None of it is saved in this repo. This repo is public, so it must never contain work code, work notes or internal links.
+My notes are saved in `~/learning/` on each laptop, with one folder for each ticket or session. Each folder also gets a private page (an artifact) in the Claude account I use on that laptop, and so does each set of exercises. None of it is saved in this repo. This repo is public, so it must never contain work code, work notes or internal links.
