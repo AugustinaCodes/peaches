@@ -15,13 +15,19 @@ Peaches starts with learning. These are the first skills:
 | `practice` | Turns what I learned into small coding exercises with checks and hints, then saves them and a private page | Testing |
 | `pr-practice` | Lets me review a PR first, then shows me what I missed | Planned |
 
+And the first work skill:
+
+| Skill | What it does | Status |
+|---|---|---|
+| `verification` | Takes before and after screenshots of a UI change, compares them, and adds them to the PR when I agree | Testing |
+
 ## How it works
 
 Peaches has three kinds of skills:
 
 - **Learning skills:** I do the work, and the agent coaches me.
 - **Quick help:** `explain` gives me a short answer when I only need to understand something and carry on.
-- **Work skills:** the agent does the work, then explains it and shows evidence that it works. These come later.
+- **Work skills:** the agent does the work, then explains it and shows evidence that it works. `verification` is the first one.
 
 The learning skills follow four rules:
 
@@ -68,4 +74,4 @@ This gets the latest version from GitHub and links any new skills. Start a new a
 
 ## Notes and privacy
 
-My notes are saved in `~/learning/` on each laptop, with one folder for each ticket or session. Each folder also gets a private page (an artifact) in the Claude account I use on that laptop, and so does each set of exercises. None of it is saved in this repo. This repo is public, so it must never contain work code, work notes or internal links.
+My notes are saved in `~/learning/` on each laptop, with one folder for each ticket or session. Each folder also gets a private page (an artifact) in the Claude account I use on that laptop, and so does each set of exercises. Screenshots and reports from `verification` are saved in `~/verification/`, with a private page for each one. None of it is saved in this repo. This repo is public, so it must never contain work code, work notes or internal links.

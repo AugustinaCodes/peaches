@@ -1,0 +1,109 @@
+---
+name: verification
+description: Use when the user types /verification, or asks for before and after screenshots, visual proof or a visual check of a UI change or pull request. Renders the changed screen with the old and the new code, compares each state, builds a private preview page and, once the user agrees, adds the screenshots to the PR as a comment. Not for code review without a visible change.
+metadata:
+  version: "0.1.0"
+---
+
+# Show that it works
+
+Show what a UI change looks like before and after, using the real component. Success means a reviewer understands the change without running it, and that problems the code alone does not show are found before review.
+
+You are looking for the truth, not for nice pictures. A screenshot that shows a problem is the most useful one.
+
+## Rules
+
+- **Leave their repo as it was.** Do not switch branches, stash, install packages or leave files in it. Work in a temporary copy.
+- **Change only one thing between the two sides.** Use the same data, window size and steps. Only the code differs.
+- **Never edit or draw a screenshot.** Cropping is fine.
+- **Look at every image yourself** before you show it. A test that passed can still have captured the wrong moment.
+- **Posting needs a yes.** Show the preview first. See "Add it to the PR".
+- **Use mock data.** If real customer data or personal details are visible, do not publish the image.
+
+## 1. Understand the change
+
+1. Find the PR's latest commit and the branch it merges into. Check that the local branch is at the same commit. If not, say so and use the PR's commit.
+2. "Before" is the commit where the two branches split: `git merge-base <base branch> <PR commit>`. The newest base branch also holds other people's changes.
+3. Read the diff. List what a user can see differently and which files cause it. If nothing is visible, say so and stop.
+
+## 2. Choose the states
+
+Pick three to six states, and write down what you expect to see in each one before you capture it:
+
+- the default view
+- each new or changed thing, such as a tooltip, a label or an open menu
+- the main action, done with real clicks, with the result visible
+- one or two edge cases that the diff makes you doubt, such as an empty value, an item without the option, or a label that could disagree with a switch
+
+The edge cases find the most problems. Look for two values shown together that come from different places in the code.
+
+## 3. Choose how to render it
+
+Use the first option that works:
+
+1. **The repo's own component tests**, such as Cypress or Playwright component testing, or Storybook. Mock data and setup often exist already, and no login is needed.
+2. **The app running locally**, with a browser tool.
+3. **A deployed environment**, only if they ask for it. It needs a login and has real data.
+
+Do not add a new tool to the repo. If none of these work, say what is missing and stop.
+
+Check that the tool starts before you write anything. If the installed packages are older than the lockfile, do not reinstall in their repo. Export the code with `git archive <PR commit>` into a temporary folder and install there with the lockfile frozen.
+
+## 4. Render both sides
+
+- **Vite projects:** [assets/serve-base-version.cjs](assets/serve-base-version.cjs) is a small plugin that swaps in the old version of the changed files. Its comments say how to use it and when it is not enough.
+- **Everything else:** make two copies, one of each commit, and run the same steps in both.
+
+Write one temporary test with the states, based on an existing test. For each state: do the steps, **assert that the state is really there**, then capture it. Also print the visible text, so you can compare the sides exactly.
+
+Save images as `before-<state>.png` and `after-<state>.png` in `~/verification/<ticket or PR>/`. Crop both sides to the same area, close enough to read.
+
+Using Cypress? Read [references/cypress.md](references/cypress.md) first. It lists traps that give a wrong picture without an error.
+
+## 5. Compare
+
+1. Confirm that the "before" side really used the old code.
+2. Compare each pair with what you expected. Look at the parts that should **not** have changed too: alignment, spacing, wrapping and order.
+3. If something looks slightly off, measure it on both sides. "2px higher" is useful, "looks a bit off" is not.
+4. If something looks wrong, first rule out your own script. Then read the code to find the cause.
+5. For each real problem, say whether the PR caused it or it was already there. If the fix is small, try it in the temporary copy and capture it as a third image. Do not change their branch unless they ask.
+
+## 6. Build the preview
+
+Write `~/verification/<ticket or PR>/report.json`:
+
+```json
+{
+  "title": "Rows now show the status",
+  "intro": "Before is <commit>, after is <commit>. Rendered with <tool> and mock data, not a deployed environment.",
+  "states": [{ "id": "default", "title": "Default row", "text": "The status is now visible." }],
+  "findings": [{
+    "title": "Labels shift up by 2px",
+    "text": "What happens, why, and the fix or the question.",
+    "images": [{ "file": "before-zoom.png", "label": "Before" }, { "file": "after-zoom.png", "label": "After" }]
+  }]
+}
+```
+
+Run `node <this skill's folder>/scripts/build-report.js <folder>`. It stops if an image is missing. It writes `index.html` for the preview and `comment.md` for the PR, so both always say the same.
+
+Publish `index.html` and its images as a new private artifact, with `image` as the icon. If there is no tool for that, give them the path to `index.html`.
+
+Then tell them, in this order: whether the change works, what you found, and the link. Say what you could not check.
+
+## 7. Add it to the PR
+
+Ask once, and name everything that will be created: the comment, the PR, and where the images will be stored. Do not start until they say yes.
+
+Getting images into a comment is the hard part, because it depends on where the repo is. Follow [references/pr-images.md](references/pr-images.md). If an action is blocked, say what it was for and let them decide. Do not look for a way around it.
+
+Post one comment. Later runs update that comment instead of adding another, unless someone edited it. Read it back and count the images. Ask them to open it, because you cannot see it as a logged-in person does.
+
+## Check silently before you finish
+
+- Is every image from the real component, and did I look at each one?
+- Do both sides differ only in the code?
+- Did I say that it was mock data, and what I did not check?
+- Is their repo exactly as I found it? Run `git status`.
+
+The [lessons](references/lessons.md) explain why the skill works this way. Read them when changing the skill, not when using it.
