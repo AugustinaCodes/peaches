@@ -1,7 +1,12 @@
 // Builds the preview page and the PR comment from one report.
-// Usage:  node build-report.js <folder> [urls.json]
+// Usage:  node build-report.js <folder> [urls.json] [--inline]
 // Reads   <folder>/report.json and its images
 // Writes  <folder>/index.html and <folder>/comment.md
+//         with --inline also <folder>/preview.html: the page with the images inside it, as one
+//         file that can be published as an artifact on its own.
+//
+// A state can have a "group". States with the same group are shown under one heading, in the
+// order each group first appears.
 //
 // urls.json is optional: { "before-default.png": "https://..." }. With it, the comment uses those
 // links. Without it, the comment uses the local file names, as `gh pr comment --attach` needs.
@@ -10,14 +15,16 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const [folder, urlsFile] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const inline = args.includes('--inline');
+const [folder, urlsFile] = args.filter((arg) => arg !== '--inline');
 
 function stop(message) {
     console.error(message);
     process.exit(1);
 }
 
-if (!folder) stop('Usage: node build-report.js <folder> [urls.json]');
+if (!folder) stop('Usage: node build-report.js <folder> [urls.json] [--inline]');
 
 const readJson = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const { title, intro, states = [], findings = [] } = readJson(join(folder, 'report.json'));
@@ -38,8 +45,13 @@ function stateImages(state) {
     ];
 }
 
+// Keeps states of one group together, in the order each group first appears.
+const groupOrder = [...new Set(states.map((state) => state.group ?? ''))];
+const orderedStates = groupOrder.flatMap((group) => states.filter((state) => (state.group ?? '') === group));
+const hasGroups = groupOrder.some(Boolean);
+
 const sections = [
-    ...states.map((state) => ({ ...state, images: stateImages(state) })),
+    ...orderedStates.map((state) => ({ ...state, images: stateImages(state) })),
     ...findings.map((finding) => ({ images: [], ...finding, isFinding: true })),
 ];
 const hasPair = sections.some((section) => !section.isFinding && section.images.length === 2);
@@ -65,14 +77,22 @@ function commentImages(section) {
     return section.images.map((image) => `${image.label}:\n${link(image, section)}`).join('\n\n');
 }
 
-const commentSection = (section) => [`### ${section.title}`, section.text, commentImages(section)].filter(Boolean).join('\n\n');
+// With groups, each group gets a ### heading and its states get ####.
+const sectionLevel = hasGroups ? '####' : '###';
+const commentSection = (section, level = sectionLevel) =>
+    [`${level} ${section.title}`, section.text, commentImages(section)].filter(Boolean).join('\n\n');
 const isFinding = (section) => section.isFinding;
+const stateSections = sections.filter((section) => !isFinding(section));
+const commentStates = stateSections.flatMap((section, index) => {
+    const startsGroup = hasGroups && section.group && section.group !== stateSections[index - 1]?.group;
+    return startsGroup ? [`### ${section.group}`, commentSection(section)] : [commentSection(section)];
+});
 const comment = [
     hasPair ? '## Before and after' : '## Screenshots',
     intro,
-    ...sections.filter((section) => !isFinding(section)).map(commentSection),
+    ...commentStates,
     ...(findings.length > 0 ? ['## Found while comparing'] : []),
-    ...sections.filter(isFinding).map(commentSection),
+    ...sections.filter(isFinding).map((section) => commentSection(section, '###')),
 ].join('\n\n');
 
 // The page. "<" is escaped so that text can never close the page's <script> tag.
@@ -84,4 +104,18 @@ const page = template
 
 writeFileSync(join(folder, 'comment.md'), `${comment}\n`);
 writeFileSync(join(folder, 'index.html'), page);
-console.log(`Built index.html and comment.md with ${states.length} state(s), ${findings.length} finding(s) and ${images.length} image(s).`);
+
+if (inline) {
+    const asDataUrl = (file) => `data:image/png;base64,${readFileSync(join(folder, file)).toString('base64')}`;
+    const inlineSections = sections.map((section) => ({
+        ...section,
+        images: section.images.map((image) => ({ ...image, file: asDataUrl(image.file) })),
+    }));
+    const preview = template
+        .replaceAll('/*TITLE*/', () => escapeHtml(title))
+        .replace('/*DATA*/', () => JSON.stringify({ intro, sections: inlineSections }).replaceAll('<', '\\u003c'));
+    writeFileSync(join(folder, 'preview.html'), preview);
+}
+
+const written = inline ? 'index.html, preview.html and comment.md' : 'index.html and comment.md';
+console.log(`Built ${written} with ${states.length} state(s), ${findings.length} finding(s) and ${images.length} image(s).`);

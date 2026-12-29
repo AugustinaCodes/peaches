@@ -1,6 +1,6 @@
 # Lessons behind the verification skill
 
-These notes explain why the skill has its rules. They come from one real run, on a small change to a React screen with Vite and Cypress. One run is not proof, so change a rule when a later run shows something better.
+These notes explain why the skill has its rules. They come from two real runs with React, Vite and Cypress: a small change to a screen, and a PR that only sent analytics events. One run is not proof, so change a rule when a later run shows something better.
 
 | What happened | Rule |
 |---|---|
@@ -15,17 +15,20 @@ These notes explain why the skill has its rules. They come from one real run, on
 | The agent said images could not be uploaded with `gh`, without checking the installed version. The option existed, but the server refused it | Check what the tool says, then try it |
 | The text was posted first and the images came later, so the comment was unfinished for a while | Have the images ready before posting |
 | Creating a gist was blocked until the user clearly agreed | Name every place that will hold the images, and ask once |
-
-## Added without a run yet
-
-| Need | Rule |
-|---|---|
-| A PR sent Amplitude events and changed nothing on screen, and the skill used to stop there | Screenshots still help: show the new version alone, or record the effect in a test and show it next to the screen |
+| A stub passed in through the test's provider recorded nothing, because the app created its own tracker for each screen | Stub the method on the class, at the last step before the network |
+| An event failed the code's own check only in the test, because the test registered the screen without its own settings | When only the test fails a check, compare the test's setup with the app's before blaming the PR |
+| A case at exactly the limit, and a Cancel, proved more than the events that were sent | Show what is not sent too, including the limit itself |
+| The same recording and panel code was written three times in one run | Keep it as an asset and copy it |
+| A map library needed its script and a global object, and the test failed before reaching the events | Block third-party scripts and put in an inert stand-in, and say so in the report |
+| The test's panel stayed on the page and covered a button in the next test | Remove what the test added before each test |
+| A tooltip did show with a simple hover trigger and the normal screenshot | Try the simple way first and look at the image, before the harder capture |
+| `--attach` was refused on GitHub Enterprise Server, and the agent asked about a gist although the user had used one on an earlier PR | Look for the way images were added before on that server, and offer it |
+| The images were embedded in the preview page by hand, twice | The report script writes that file with `--inline` |
+| One PR had three features, and the state titles needed prefixes to stay readable | States can have a group |
 
 ## Not tested yet
 
-- "After only" and "Show the effect", including a tracker stub in a component test
-
+- Recording a network request, instead of a tracker method
 - Playwright, Storybook, and projects without Vite
 - `--attach` on github.com
 - Changes that delete or rename files

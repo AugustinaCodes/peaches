@@ -2,7 +2,7 @@
 name: verification
 description: Use when the user types /verification, or asks for before and after screenshots, visual proof or a visual check of a UI change or pull request. Renders the changed screen with the old and the new code, compares each state, builds a private preview page and, once the user agrees, adds the screenshots to the PR as a comment. Also for a new screen with no old version and for changes nothing on screen shows, such as analytics events or network requests, which it records in a test and shows next to the screen. Not for code review on its own.
 metadata:
-  version: "0.2.0"
+  version: "0.3.0"
 ---
 
 # Show that it works
@@ -43,7 +43,7 @@ Pick three to six states, and write down what you expect to see in each one befo
 - each new or changed thing, such as a tooltip, a label or an open menu
 - the main action, done with real clicks, with the result visible
 - one or two edge cases that the diff makes you doubt, such as an empty value, an item without the option, or a label that could disagree with a switch
-- for **Show the effect**: each action that should send something, and one that should not, such as cancelling a dialog
+- for **Show the effect**: each action that should send something, and one that should not, such as cancelling a dialog. When a value decides whether something is sent, add one case on each side of the limit, including the limit itself.
 
 The edge cases find the most problems. Look for two values shown together that come from different places in the code.
 
@@ -72,9 +72,13 @@ Save images as `before-<state>.png` and `after-<state>.png` in `~/verification/<
 
 An analytics event or a request is not on the screen, so make the test record it and show it:
 
-1. **Record it at the boundary the code calls.** Stub the tracker the component gets (for example a `trackEvent` stub passed through the provider or the props), or intercept the network request. Do not change the code under test.
-2. **Assert it.** Check the name and every property the spec asks for, and check that the action that should send nothing sent nothing. A picture of a payload that was never asserted proves little.
-3. **Show it next to the screen.** After the action, have the test render a small panel beside the component, titled "Recorded by the test", with the event name and properties as formatted JSON. Capture the screen and the panel in one image.
+1. **Record it at the last step before the network.** Stub that method on its class (`cy.stub(Tracker.prototype, 'send')`), or intercept the request. Do not change the code under test.
+   - Stub the class, not an instance you pass in. Apps often create their own tracker for each screen, so a stub passed through a provider or props can record nothing while the real one keeps sending.
+   - Pick the step after the code has added its defaults and run its checks, so you record what would really be sent.
+   - [assets/record-effect.js](assets/record-effect.js) does the recording and the panel. Copy it into the temporary copy.
+2. **Assert it.** Check the name and every property the spec asks for, and check that the action that should send nothing sent nothing. If the code marks an entry that failed its own check, assert that the mark is absent. A picture of a payload that was never asserted proves little.
+   - **Set the screen up the way the app does.** If an entry fails a check only in the test, compare how the test registers the screen with how the app does before you blame the PR. A test setup that leaves out the screen's own settings, such as values the app merges into every event, changes what is sent.
+3. **Show it next to the screen.** After the action, have the test render a small panel beside the component, titled "Recorded by the test", with the event name and properties as formatted JSON. Capture the screen and the panel in one image. Where possible, capture the visible thing the effect describes in the same image, such as the error message an "error shown" event reports.
 4. **Print it too,** so the report can quote the exact values.
 
 This shows what the code sends, with mock data. It does not show that the receiving service accepted it. Say so in the report, and name how that was or can be checked, such as the service's own debugger or its test project.
@@ -109,15 +113,17 @@ Write `~/verification/<ticket or PR>/report.json`. A state is a before and after
 }
 ```
 
-Run `node <this skill's folder>/scripts/build-report.js <folder>`. It stops if an image is missing. It writes `index.html` for the preview and `comment.md` for the PR, so both always say the same.
+When one PR has several features, give each state a `"group"`, such as `"Save button"`. States with the same group are shown under one heading, in the order they first appear.
 
-Publish `index.html` and its images as a new private artifact, with `image` as the icon. If there is no tool for that, give them the path to `index.html`.
+Run `node <this skill's folder>/scripts/build-report.js <folder>`. It stops if an image is missing. It writes `index.html` for the preview and `comment.md` for the PR, so both always say the same. Add `--inline` to also write `preview.html`, a single file with the images inside it.
+
+Publish `preview.html` as a new private artifact, with `image` as the icon. Later runs update the same artifact. If there is no tool for that, give them the path to `index.html`.
 
 Then tell them, in this order: whether the change works, what you found, and the link. Say what you could not check.
 
 ## 7. Add it to the PR
 
-Ask once, and name everything that will be created: the comment, the PR, and where the images will be stored. Do not start until they say yes.
+Ask once, and name everything that will be created: the comment, the PR, and where the images will be stored. Do not start until they say yes. If they already used a way of storing images on this server, such as on an earlier PR, say so and offer the same way.
 
 Getting images into a comment is the hard part, because it depends on where the repo is. Follow [references/pr-images.md](references/pr-images.md). If an action is blocked, say what it was for and let them decide. Do not look for a way around it.
 
