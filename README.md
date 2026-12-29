@@ -15,11 +15,12 @@ Peaches starts with learning. These are the first skills:
 | `practice` | Turns what I learned into small coding exercises with checks and hints, then saves them and a private page | Testing |
 | `pr-practice` | Lets me review a PR first, then shows me what I missed | Planned |
 
-And the first work skill:
+And the work skills:
 
 | Skill | What it does | Status |
 |---|---|---|
 | `verification` | Takes before and after screenshots of a UI change, compares them, and adds them to the PR when I agree. For a new screen it shows the new version alone, and for a change nothing on screen shows, such as an analytics event, it records the event in a test and shows it next to the screen | Testing |
+| `post-pr` | Posts my PR in the team's Slack channel as a short review request (task name, PR link, ticket link) and adds the PR link as a comment on the ticket, after I check both drafts. The channel and ticket site are kept in `~/.peaches/post-pr.json` on my laptop, not in this repo | Testing |
 
 ## How it works
 
