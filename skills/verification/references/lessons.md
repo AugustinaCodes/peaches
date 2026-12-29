@@ -16,7 +16,15 @@ These notes explain why the skill has its rules. They come from one real run, on
 | The text was posted first and the images came later, so the comment was unfinished for a while | Have the images ready before posting |
 | Creating a gist was blocked until the user clearly agreed | Name every place that will hold the images, and ask once |
 
+## Added without a run yet
+
+| Need | Rule |
+|---|---|
+| A PR sent Amplitude events and changed nothing on screen, and the skill used to stop there | Screenshots still help: show the new version alone, or record the effect in a test and show it next to the screen |
+
 ## Not tested yet
+
+- "After only" and "Show the effect", including a tracker stub in a component test
 
 - Playwright, Storybook, and projects without Vite
 - `--attach` on github.com

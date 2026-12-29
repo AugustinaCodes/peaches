@@ -19,7 +19,7 @@ And the first work skill:
 
 | Skill | What it does | Status |
 |---|---|---|
-| `verification` | Takes before and after screenshots of a UI change, compares them, and adds them to the PR when I agree | Testing |
+| `verification` | Takes before and after screenshots of a UI change, compares them, and adds them to the PR when I agree. For a new screen it shows the new version alone, and for a change nothing on screen shows, such as an analytics event, it records the event in a test and shows it next to the screen | Testing |
 
 ## How it works
 
